@@ -20,6 +20,7 @@ Sem `DATABASE_URL`, o site continua disponível e encaminha os pedidos de marca�
 
 ## Ajustes rápidos
 
+- Logótipo PNG (1024 × 1024): `public/logo.png`; versão vectorial: `public/logo.svg`.
 - Serviços e preços de referência: `src/lib/services.ts`.
 - Contacto e ligação WhatsApp: `src/app/page.tsx`.
 - Horários disponíveis: `src/components/booking-form.tsx` e `src/app/api/bookings/route.ts`.
