@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 
 const COOKIE_NAME = "charles_admin_session";
 const SESSION_SECONDS = 60 * 60 * 12;
@@ -50,6 +51,7 @@ export async function isAdminAuthenticated() {
   if (parts.length !== 3) return false;
   const [expiresAt, nonce, signature] = parts;
   if (!/^\d+$/.test(expiresAt) || !/^[\w-]{20,30}$/.test(nonce)) return false;
+  await connection();
   if (Number(expiresAt) <= Math.floor(Date.now() / 1000)) return false;
 
   const payload = `${expiresAt}.${nonce}`;
