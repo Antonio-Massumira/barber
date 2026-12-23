@@ -1,5 +1,6 @@
 import Image from "next/image";
 import BookingForm from "@/components/booking-form";
+import HeroSlider from "@/components/hero-slider";
 import { services } from "@/lib/services";
 
 const whatsappUrl =
@@ -53,19 +54,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div aria-label="Ilustração de um barbeiro no seu estúdio" className="hero-art" role="img">
-          <div className="art-sticker">FRESH<br />CUTS<br /><span>✳</span></div>
-          <div className="art-sun" />
-          <div className="art-chair">
-            <div className="chair-head" />
-            <div className="chair-body" />
-            <div className="chair-arm" />
-            <div className="chair-base" />
-          </div>
-          <div className="art-razor" aria-hidden="true"><span /></div>
-          <p className="art-caption">CORTA. CRIA.<br />REPITA.</p>
-          <div className="art-index">01 / 03</div>
-        </div>
+        <HeroSlider />
         <div className="hero-bottomline">
           <span>CHARLES BARBER STUDIO · MOÇAMBIQUE</span>
           <a href="#servicos">DESCOBRE O STUDIO <span aria-hidden="true">↓</span></a>
