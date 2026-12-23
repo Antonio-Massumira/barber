@@ -28,7 +28,7 @@ Sem `DATABASE_URL`, o site continua disponível e encaminha os pedidos de marca�
 ## Ajustes rápidos
 
 - Logótipo PNG (1024 × 1024): `public/logo.png`; versão vectorial: `public/logo.svg`.
-- Retratos fictícios do carrossel: `public/images/`; são ilustrações de demonstração que podes substituir pelas fotos reais.
+- Fotos reais dos cortes no carrossel: `public/images/`; podes substituir estes ficheiros mantendo os nomes e formatos WebP.
 - Serviços e preços de referência: `src/lib/services.ts`.
 - Contacto e ligação WhatsApp: `src/app/page.tsx`.
 - Horários disponíveis: `src/components/booking-form.tsx` e `src/app/api/bookings/route.ts`.

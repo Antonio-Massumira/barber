@@ -4,9 +4,9 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 
 const portraits = [
-  { src: "/images/corte-fade.svg", alt: "Retrato fictício de um homem negro com corte fade e barba desenhada" },
-  { src: "/images/corte-waves.svg", alt: "Retrato fictício de um homem negro com waves e degradê baixo" },
-  { src: "/images/corte-afro.svg", alt: "Retrato fictício de um homem negro com corte afro texturizado" },
+  { src: "/images/corte-fade.webp", alt: "Cliente Charles Barber com corte fade e óculos escuros", position: "center 30%" },
+  { src: "/images/corte-waves.webp", alt: "Corte waves com desenho e degradê, visto de cima", position: "center 38%" },
+  { src: "/images/corte-desenho.webp", alt: "Corte com desenho e degradê, visto de lado", position: "center 35%" },
 ];
 
 export default function HeroSlider() {
@@ -24,7 +24,7 @@ export default function HeroSlider() {
   }, []);
 
   return (
-    <div aria-label="Galeria de cortes fictícios" aria-roledescription="carrossel" className="hero-art" role="region">
+    <div aria-label="Galeria de cortes" aria-roledescription="carrossel" className="hero-art" role="region">
       {portraits.map((portrait, index) => (
         <div
           aria-hidden={index !== activeSlide}
@@ -40,7 +40,7 @@ export default function HeroSlider() {
             priority={index === 0}
             sizes="(max-width: 680px) 90vw, (max-width: 900px) 45vw, 42vw"
             src={portrait.src}
-            unoptimized
+            style={{ objectPosition: portrait.position }}
           />
         </div>
       ))}
