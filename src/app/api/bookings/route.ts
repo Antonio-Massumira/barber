@@ -82,6 +82,7 @@ export async function POST(request: Request) {
       `SELECT 1
        FROM bookings
        WHERE booking_date = $1
+         AND status <> 'cancelled'
          AND booking_time < $2::time + ($3 * interval '1 minute')
          AND booking_time + (duration_minutes * interval '1 minute') > $4::time
        LIMIT 1`,
