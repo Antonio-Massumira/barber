@@ -133,6 +133,18 @@ export async function POST(request: Request) {
     }
 
     console.error("Could not save barber booking:", error);
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      (error.code === "42703" || error.code === "42P01")
+    ) {
+      return Response.json(
+        { error: "A base de dados precisa da actualização mais recente. Executa db/schema.sql no Layerbase e tenta novamente." },
+        { status: 503 },
+      );
+    }
+
     return Response.json(
       { error: "Não foi possível guardar a reserva. Tenta novamente ou fala com o Charles." },
       { status: 500 },
