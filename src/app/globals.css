@@ -44,7 +44,7 @@ button, input, select { font: inherit; }
   letter-spacing: -.04em;
   line-height: 1;
 }
-.brand-mark { display: block; }
+.brand-mark { border-radius: 50%; display: block; object-fit: cover; }
 .brand small {
   display: block;
   font-size: 8px;
