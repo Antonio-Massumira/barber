@@ -11,7 +11,7 @@ export default function Home() {
     <main>
       <header className="site-header">
         <a aria-label="Charles Barber — início" className="brand" href="#">
-          <Image alt="Charles Barber Mz" className="brand-mark" height={44} src="/logo.png" unoptimized width={44} />
+          <Image alt="Logótipo Charles Barber Shop" className="brand-mark" height={44} src="/logo.png" unoptimized width={44} />
           <span>
             CHARLES
             <small>BARBER STUDIO</small>
@@ -125,7 +125,7 @@ export default function Home() {
 
       <footer className="site-footer">
         <a aria-label="Charles Barber — início" className="brand" href="#">
-          <Image alt="Charles Barber Mz" className="brand-mark" height={38} src="/logo.png" unoptimized width={38} />
+          <Image alt="Logótipo Charles Barber Shop" className="brand-mark" height={38} src="/logo.png" unoptimized width={38} />
           <span>CHARLES<small>BARBER STUDIO</small></span>
         </a>
         <p>Bom corte. Boa energia. Até já.</p>
