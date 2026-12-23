@@ -13,14 +13,14 @@ type Booking = {
   duration_minutes: number;
   status: "pending" | "confirmed" | "cancelled";
   whatsapp_opt_in: boolean;
-  whatsapp_notified_at: string | null;
-  whatsapp_notification_error: string | null;
 };
 
 type BookingData = {
   counts: { total: number; pending: number; confirmed: number; cancelled: number };
   bookings: Booking[];
 };
+
+type WhatsAppDraft = { url: string; message: string };
 
 const serviceNames: Record<string, string> = {
   corte: "Corte à tua medida",
@@ -56,8 +56,7 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [workingId, setWorkingId] = useState("");
-  const [notificationWorkingId, setNotificationWorkingId] = useState("");
-  const [notificationMessages, setNotificationMessages] = useState<Record<string, string>>({});
+  const [whatsappDrafts, setWhatsappDrafts] = useState<Record<string, WhatsAppDraft>>({});
 
   const loadBookings = useCallback(async (selectedDate: string) => {
     setLoading(true);
@@ -89,6 +88,15 @@ export default function AdminDashboard() {
     void loadBookings(today);
   }, [loadBookings]);
 
+  function prepareWhatsAppMessage(booking: Booking, status: "confirmed" | "cancelled") {
+    const service = serviceNames[booking.service_id] ?? booking.service_id;
+    const message = status === "confirmed"
+      ? `Olá ${booking.customer_name}! A tua marcação de ${service} está confirmada para ${prettyDate(booking.booking_date)} às ${booking.booking_time}. Até já! — Charles Barber Studio.`
+      : `Olá ${booking.customer_name}, a tua marcação de ${service} para ${prettyDate(booking.booking_date)} às ${booking.booking_time} foi cancelada. Posso sugerir-te outra hora para remarcar ou, se preferires cancelar mesmo, diz-me por aqui. — Charles Barber Studio.`;
+    const url = `https://wa.me/${booking.phone.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
+    setWhatsappDrafts((current) => ({ ...current, [booking.id]: { url, message } }));
+  }
+
   async function changeStatus(booking: Booking, status: "confirmed" | "cancelled") {
     if (status === "cancelled" && !window.confirm(`Cancelar a marcação de ${booking.customer_name}?`)) {
       return;
@@ -111,57 +119,17 @@ export default function AdminDashboard() {
         setError(result.error ?? "Não foi possível actualizar a marcação.");
         return;
       }
-      if (result.whatsapp) {
-        setNotificationMessages((current) => ({
-          ...current,
-          [booking.id]: result.whatsapp.sent
-            ? "Mensagem aceite pela WhatsApp Cloud API."
-            : result.whatsapp.error,
-        }));
+      if (booking.whatsapp_opt_in) {
+        prepareWhatsAppMessage(booking, status);
       }
       await loadBookings(date);
+      if (!booking.whatsapp_opt_in) {
+        setError("A marcação foi actualizada, mas este cliente não autorizou mensagens pelo WhatsApp.");
+      }
     } catch {
       setError("Sem ligação. Tenta novamente.");
     } finally {
       setWorkingId("");
-    }
-  }
-
-  async function retryNotification(booking: Booking) {
-    setNotificationWorkingId(booking.id);
-    setNotificationMessages((current) => ({ ...current, [booking.id]: "" }));
-    try {
-      const response = await fetch("/api/admin/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: booking.id }),
-      });
-      const result = await response.json();
-      if (response.status === 401) {
-        window.location.assign("/admin/login");
-        return;
-      }
-      if (result.whatsapp) {
-        setNotificationMessages((current) => ({
-          ...current,
-          [booking.id]: result.whatsapp.sent
-            ? "Mensagem aceite pela WhatsApp Cloud API."
-            : result.whatsapp.error,
-        }));
-        await loadBookings(date);
-      } else if (!response.ok) {
-        setNotificationMessages((current) => ({
-          ...current,
-          [booking.id]: result.error ?? "Não foi possível enviar a mensagem.",
-        }));
-      }
-    } catch {
-      setNotificationMessages((current) => ({
-        ...current,
-        [booking.id]: "Sem ligação. Tenta novamente.",
-      }));
-    } finally {
-      setNotificationWorkingId("");
     }
   }
 
@@ -222,7 +190,12 @@ export default function AdminDashboard() {
         )}
         {!loading && data && data.bookings.length > 0 && (
           <div className="admin-booking-list">
-            {data.bookings.map((booking) => (
+            {data.bookings.map((booking) => {
+              const completedStatus =
+                booking.status === "confirmed" || booking.status === "cancelled"
+                  ? booking.status
+                  : null;
+              return (
               <article className={`admin-booking admin-booking-${booking.status}`} key={booking.id}>
                 <div className="admin-booking-time">
                   <strong>{booking.booking_time}</strong>
@@ -239,6 +212,15 @@ export default function AdminDashboard() {
                   <span className={`admin-status status-${booking.status}`}>{statusNames[booking.status]}</span>
                 </div>
                 <div className="admin-booking-actions">
+                  {completedStatus && booking.whatsapp_opt_in && (
+                    <button
+                      className="admin-cancel-button"
+                      onClick={() => prepareWhatsAppMessage(booking, completedStatus)}
+                      type="button"
+                    >
+                      Preparar WhatsApp
+                    </button>
+                  )}
                   {booking.status === "pending" && (
                     <button
                       disabled={workingId === booking.id}
@@ -259,34 +241,17 @@ export default function AdminDashboard() {
                     </button>
                   )}
                 </div>
-                {(notificationMessages[booking.id] || booking.whatsapp_notification_error || booking.whatsapp_notified_at) && (
-                  <div
-                    aria-live="polite"
-                    className={`admin-whatsapp-result${
-                      notificationMessages[booking.id]
-                        ? notificationMessages[booking.id].startsWith("Mensagem aceite") ? "" : " failed"
-                        : booking.whatsapp_notification_error ? " failed" : ""
-                    }`}
-                  >
-                    {notificationMessages[booking.id] ||
-                      (booking.whatsapp_notification_error
-                        ? booking.whatsapp_notification_error
-                        : "Mensagem aceite pela WhatsApp Cloud API.")}
-                    {booking.whatsapp_opt_in &&
-                      !booking.whatsapp_notified_at &&
-                      booking.status !== "pending" && (
-                        <button
-                          disabled={notificationWorkingId === booking.id}
-                          onClick={() => void retryNotification(booking)}
-                          type="button"
-                        >
-                          {notificationWorkingId === booking.id ? "A enviar..." : "Tentar enviar novamente"}
-                        </button>
-                      )}
+                {whatsappDrafts[booking.id] && (
+                  <div aria-live="polite" className="admin-whatsapp-result">
+                    <p>{whatsappDrafts[booking.id].message}</p>
+                    <a href={whatsappDrafts[booking.id].url} rel="noreferrer" target="_blank">
+                      Abrir WhatsApp com mensagem pronta ↗
+                    </a>
                   </div>
                 )}
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

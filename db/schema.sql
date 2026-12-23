@@ -9,8 +9,6 @@ CREATE TABLE IF NOT EXISTS bookings (
   status VARCHAR(16) NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending', 'confirmed', 'cancelled')),
   whatsapp_opt_in BOOLEAN NOT NULL DEFAULT FALSE,
-  whatsapp_notified_at TIMESTAMPTZ,
-  whatsapp_notification_error TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -20,12 +18,6 @@ ALTER TABLE bookings
 
 ALTER TABLE bookings
   ADD COLUMN IF NOT EXISTS whatsapp_opt_in BOOLEAN NOT NULL DEFAULT FALSE;
-
-ALTER TABLE bookings
-  ADD COLUMN IF NOT EXISTS whatsapp_notified_at TIMESTAMPTZ;
-
-ALTER TABLE bookings
-  ADD COLUMN IF NOT EXISTS whatsapp_notification_error TEXT;
 
 ALTER TABLE bookings DROP CONSTRAINT IF EXISTS bookings_one_client_per_slot;
 

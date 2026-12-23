@@ -491,28 +491,24 @@ button, input, select { font: inherit; }
 .admin-booking-actions .admin-cancel-button { background: transparent; border: 1px solid var(--line); color: var(--ink); }
 .admin-booking-actions button:disabled { cursor: wait; opacity: .5; }
 .admin-whatsapp-result {
-  background: #edf5ed;
-  color: #287044;
+  background: #eef4df;
+  color: var(--ink);
   display: flex;
   flex-wrap: wrap;
   font-size: 9px;
-  gap: 10px;
+  gap: 8px;
   grid-column: 2 / -1;
   line-height: 1.5;
   padding: 9px 11px;
 }
-.admin-whatsapp-result.failed { background: #fff3ef; color: #a73523; }
-.admin-whatsapp-result button {
-  background: transparent;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
+.admin-whatsapp-result p { flex: 1 1 100%; margin: 0; }
+.admin-whatsapp-result a {
+  background: var(--yellow);
+  color: var(--ink);
   font-size: 9px;
   font-weight: 900;
-  padding: 0;
-  text-decoration: underline;
+  padding: 8px 10px;
 }
-.admin-whatsapp-result button:disabled { cursor: wait; opacity: .6; }
 .admin-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: .14em; padding: 21px 7.2%; text-align: center; }
 
 @media (max-width: 700px) {
