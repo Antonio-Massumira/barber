@@ -277,6 +277,26 @@ button, input, select { font: inherit; }
 .booking-form input::placeholder, .booking-form select:invalid { color: #94948a; }
 .booking-form input[type="date"] { color-scheme: light; }
 .form-row { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; }
+.booking-form .whatsapp-consent {
+  align-items: start;
+  color: #55564f;
+  display: flex;
+  font-size: 10px;
+  font-weight: 400;
+  gap: 9px;
+  line-height: 1.5;
+  margin: 0 0 17px;
+}
+.booking-form .whatsapp-consent input {
+  accent-color: #9c8700;
+  appearance: auto;
+  border: 0;
+  flex: 0 0 auto;
+  height: 14px;
+  margin: 1px 0 0;
+  padding: 0;
+  width: 14px;
+}
 .form-message { font-size: 11px; line-height: 1.5; margin: 2px 0 14px; }
 .form-message.error { color: #a73523; }
 .form-message.success { color: #287044; }
@@ -470,6 +490,29 @@ button, input, select { font: inherit; }
 }
 .admin-booking-actions .admin-cancel-button { background: transparent; border: 1px solid var(--line); color: var(--ink); }
 .admin-booking-actions button:disabled { cursor: wait; opacity: .5; }
+.admin-whatsapp-result {
+  background: #edf5ed;
+  color: #287044;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 9px;
+  gap: 10px;
+  grid-column: 2 / -1;
+  line-height: 1.5;
+  padding: 9px 11px;
+}
+.admin-whatsapp-result.failed { background: #fff3ef; color: #a73523; }
+.admin-whatsapp-result button {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 0;
+  text-decoration: underline;
+}
+.admin-whatsapp-result button:disabled { cursor: wait; opacity: .6; }
 .admin-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 8px; font-weight: 800; letter-spacing: .14em; padding: 21px 7.2%; text-align: center; }
 
 @media (max-width: 700px) {
@@ -492,4 +535,5 @@ button, input, select { font: inherit; }
   .admin-booking-service { grid-column: 2; }
   .admin-booking-actions { flex-wrap: wrap; grid-column: 1 / -1; }
   .admin-booking-actions button { flex: 1; }
+  .admin-whatsapp-result { grid-column: 1 / -1; }
 }

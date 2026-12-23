@@ -36,13 +36,24 @@ export async function POST(request: Request) {
   const serviceId = input.serviceId;
   const date = typeof input.date === "string" ? input.date : "";
   const time = typeof input.time === "string" ? input.time : "";
-  const phoneDigits = phone.replace(/\D/g, "");
+  let phoneDigits = phone.replace(/\D/g, "");
 
   if (name.length < 2 || name.length > 80) {
     return Response.json({ error: "Indica o teu nome (entre 2 e 80 caracteres)." }, { status: 400 });
   }
   if (phoneDigits.length < 9 || phoneDigits.length > 15) {
     return Response.json({ error: "Indica um número de telemóvel válido." }, { status: 400 });
+  }
+  if (phoneDigits.startsWith("00")) phoneDigits = phoneDigits.slice(2);
+  if (phoneDigits.length === 9) phoneDigits = `258${phoneDigits}`;
+  if (phoneDigits.length < 9 || phoneDigits.length > 15) {
+    return Response.json({ error: "Indica um número de WhatsApp com indicativo do país." }, { status: 400 });
+  }
+  if (input.whatsappConsent !== "true") {
+    return Response.json(
+      { error: "Autoriza as mensagens de actualização pelo WhatsApp para concluir a marcação." },
+      { status: 400 },
+    );
   }
   if (!isServiceId(serviceId)) {
     return Response.json({ error: "Escolhe um dos serviços disponíveis." }, { status: 400 });
@@ -99,9 +110,9 @@ export async function POST(request: Request) {
 
     await client.query(
       `INSERT INTO bookings
-         (customer_name, phone, service_id, booking_date, booking_time, duration_minutes)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [name, phone, serviceId, date, time, service.durationMinutes],
+         (customer_name, phone, service_id, booking_date, booking_time, duration_minutes, whatsapp_opt_in)
+       VALUES ($1, $2, $3, $4, $5, $6, TRUE)`,
+      [name, phoneDigits, serviceId, date, time, service.durationMinutes],
     );
     await client.query("COMMIT");
     return Response.json({ ok: true }, { status: 201 });

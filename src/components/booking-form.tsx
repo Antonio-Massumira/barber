@@ -82,6 +82,10 @@ export default function BookingForm() {
           </select>
         </label>
       </div>
+      <label className="whatsapp-consent">
+        <input name="whatsappConsent" required type="checkbox" value="true" />
+        <span>Aceito receber actualizações desta marcação pelo WhatsApp.</span>
+      </label>
       {status && (
         <p aria-live="polite" className={`form-message ${status.type}`} role={status.type === "error" ? "alert" : "status"}>
           {status.message}

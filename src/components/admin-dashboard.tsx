@@ -12,6 +12,9 @@ type Booking = {
   booking_time: string;
   duration_minutes: number;
   status: "pending" | "confirmed" | "cancelled";
+  whatsapp_opt_in: boolean;
+  whatsapp_notified_at: string | null;
+  whatsapp_notification_error: string | null;
 };
 
 type BookingData = {
@@ -53,6 +56,8 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [workingId, setWorkingId] = useState("");
+  const [notificationWorkingId, setNotificationWorkingId] = useState("");
+  const [notificationMessages, setNotificationMessages] = useState<Record<string, string>>({});
 
   const loadBookings = useCallback(async (selectedDate: string) => {
     setLoading(true);
@@ -106,11 +111,57 @@ export default function AdminDashboard() {
         setError(result.error ?? "Não foi possível actualizar a marcação.");
         return;
       }
+      if (result.whatsapp) {
+        setNotificationMessages((current) => ({
+          ...current,
+          [booking.id]: result.whatsapp.sent
+            ? "Mensagem aceite pela WhatsApp Cloud API."
+            : result.whatsapp.error,
+        }));
+      }
       await loadBookings(date);
     } catch {
       setError("Sem ligação. Tenta novamente.");
     } finally {
       setWorkingId("");
+    }
+  }
+
+  async function retryNotification(booking: Booking) {
+    setNotificationWorkingId(booking.id);
+    setNotificationMessages((current) => ({ ...current, [booking.id]: "" }));
+    try {
+      const response = await fetch("/api/admin/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: booking.id }),
+      });
+      const result = await response.json();
+      if (response.status === 401) {
+        window.location.assign("/admin/login");
+        return;
+      }
+      if (result.whatsapp) {
+        setNotificationMessages((current) => ({
+          ...current,
+          [booking.id]: result.whatsapp.sent
+            ? "Mensagem aceite pela WhatsApp Cloud API."
+            : result.whatsapp.error,
+        }));
+        await loadBookings(date);
+      } else if (!response.ok) {
+        setNotificationMessages((current) => ({
+          ...current,
+          [booking.id]: result.error ?? "Não foi possível enviar a mensagem.",
+        }));
+      }
+    } catch {
+      setNotificationMessages((current) => ({
+        ...current,
+        [booking.id]: "Sem ligação. Tenta novamente.",
+      }));
+    } finally {
+      setNotificationWorkingId("");
     }
   }
 
@@ -208,6 +259,32 @@ export default function AdminDashboard() {
                     </button>
                   )}
                 </div>
+                {(notificationMessages[booking.id] || booking.whatsapp_notification_error || booking.whatsapp_notified_at) && (
+                  <div
+                    aria-live="polite"
+                    className={`admin-whatsapp-result${
+                      notificationMessages[booking.id]
+                        ? notificationMessages[booking.id].startsWith("Mensagem aceite") ? "" : " failed"
+                        : booking.whatsapp_notification_error ? " failed" : ""
+                    }`}
+                  >
+                    {notificationMessages[booking.id] ||
+                      (booking.whatsapp_notification_error
+                        ? booking.whatsapp_notification_error
+                        : "Mensagem aceite pela WhatsApp Cloud API.")}
+                    {booking.whatsapp_opt_in &&
+                      !booking.whatsapp_notified_at &&
+                      booking.status !== "pending" && (
+                        <button
+                          disabled={notificationWorkingId === booking.id}
+                          onClick={() => void retryNotification(booking)}
+                          type="button"
+                        >
+                          {notificationWorkingId === booking.id ? "A enviar..." : "Tentar enviar novamente"}
+                        </button>
+                      )}
+                  </div>
+                )}
               </article>
             ))}
           </div>
