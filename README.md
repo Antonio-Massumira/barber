@@ -26,6 +26,5 @@ Sem `DATABASE_URL`, o site continua disponível e encaminha os pedidos de marca�
 - Horários disponíveis: `src/components/booking-form.tsx` e `src/app/api/bookings/route.ts`.
 
 ```bash
-npm run lint
 npm run build
 ```
